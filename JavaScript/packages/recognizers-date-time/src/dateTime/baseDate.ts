@@ -735,9 +735,11 @@ export class BaseDateParser implements IDateTimeParser {
         let month = referenceDate.getMonth();
         let year = referenceDate.getFullYear();
         if (StringUtility.isNullOrEmpty(monthStr)) {
-            let swift = this.config.getSwiftMonthOrYear(trimmedSource);
+            let relativeMonth = match.groups('relmonth').value;
+            let swift = this.config.getSwiftMonthOrYear(relativeMonth || trimmedSource);
             let temp = new Date(referenceDate);
-            temp.setMonth(referenceDate.getMonth() + swift);
+            // Start on the first so a shorter target month cannot overflow into the next one.
+            temp.setMonth(referenceDate.getMonth() + swift, 1);
             month = temp.getMonth();
             year = temp.getFullYear();
         }

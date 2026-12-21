@@ -1023,7 +1023,9 @@ namespace Microsoft.Recognizers.Text.DateTime
             int month;
             if (string.IsNullOrEmpty(monthStr))
             {
-                var swift = this.config.GetSwiftMonthOrYear(trimmedText);
+                // In "last Friday of next month", only "next month" determines the month offset.
+                var relativeMonth = match.Groups[Constants.RelMonthGroupName];
+                var swift = this.config.GetSwiftMonthOrYear(relativeMonth.Success ? relativeMonth.Value : trimmedText);
 
                 month = referenceDate.AddMonths(swift).Month;
                 year = referenceDate.AddMonths(swift).Year;
