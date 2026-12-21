@@ -309,6 +309,30 @@
     ]
   },
   {
+    "Input": "bu ayın son cuma günü",
+    "Context": {
+      "ReferenceDateTime": "2025-09-23T12:00:00"
+    },
+    "NotSupportedByDesign": "javascript,python,java",
+    "Results": [
+      {
+        "Text": "bu ayın son cuma günü",
+        "Start": 0,
+        "End": 20,
+        "TypeName": "datetimeV2.date",
+        "Resolution": {
+          "values": [
+            {
+              "timex": "XXXX-09-WXX-5-#4",
+              "type": "date",
+              "value": "2025-09-26"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
     "Input": "Cuma döneceğim",
     "Context": {
       "ReferenceDateTime": "2016-11-07T00:00:00"

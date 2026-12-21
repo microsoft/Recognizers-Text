@@ -421,7 +421,8 @@ public class BaseDateParser implements IDateTimeParser {
         int weekday = this.config.getDayOfWeek().get(weekdayStr);
         int month;
         if (StringUtility.isNullOrEmpty(monthStr)) {
-            int swift = this.config.getSwiftMonthOrYear(trimmedText);
+            String relativeMonth = match.get().getGroup("relmonth").value;
+            int swift = this.config.getSwiftMonthOrYear(StringUtility.isNullOrEmpty(relativeMonth) ? trimmedText : relativeMonth);
 
             month = referenceDate.plusMonths(swift).getMonthValue();
             year = referenceDate.plusMonths(swift).getYear();

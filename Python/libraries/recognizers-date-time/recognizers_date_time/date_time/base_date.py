@@ -1308,22 +1308,29 @@ class BaseDateParser(DateTimeParser):
         weekday_str = RegExpUtility.get_group(match, Constants.WEEKDAY_GROUP_NAME)
         month_str = RegExpUtility.get_group(match, Constants.MONTH_GROUP_NAME)
         no_year = False
-        cardinal = 5 if self.config.is_cardinal_last(
-            cardinal_str) else self.config.cardinal_map.get(cardinal_str)
+        is_last = self.config.is_cardinal_last(cardinal_str)
+        cardinal = 5 if is_last else self.config.cardinal_map.get(cardinal_str)
         weekday = self.config.day_of_week.get(weekday_str)
         month = reference.month
         year = reference.year
 
         if not month_str:
-            swift = self.config.get_swift_month(trimmed_source)
-            temp = reference.replace(month=reference.month + swift)
+            relative_month = RegExpUtility.get_group(match, Constants.REL_MONTH)
+            swift = self.config.get_swift_month(relative_month or trimmed_source)
+            temp = reference.replace(day=1) + datedelta(months=swift)
             month = temp.month
             year = temp.year
         else:
             month = self.config.month_of_year.get(month_str)
             no_year = True
 
-        value = self._compute_date(cardinal, weekday, month, year)
+        if is_last and not month_str:
+            # Count back from month end. A fifth occurrence may not exist.
+            month_end = datetime(year, month, calendar.monthrange(year, month)[1])
+            value = month_end - timedelta(days=(month_end.isoweekday() - weekday) % 7)
+            cardinal = (value.day - 1) // 7 + 1
+        else:
+            value = self._compute_date(cardinal, weekday, month, year)
 
         if value.month != month:
             cardinal -= 1
