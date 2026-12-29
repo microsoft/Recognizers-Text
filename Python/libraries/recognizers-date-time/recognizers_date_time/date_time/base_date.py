@@ -1014,38 +1014,26 @@ class BaseDateParser(DateTimeParser):
         match = regex.search(self.config.on_regex,
                              self.config.date_token_prefix + trimmed_source)
         if match and match.start() == len(self.config.date_token_prefix) and len(match.group()) == len(trimmed_source):
-            day = 0
-            month = reference.month
-            year = reference.year
             day_str = match.group(Constants.DAY_GROUP_NAME)
             day = self.config.day_of_month.get(day_str)
+            if day is None or not 1 <= day <= 31:
+                return result
+
+            def nearest_occurrence(future: bool) -> datetime:
+                # Shift the first of the month, not the requested ordinal: the
+                # latter can roll into a different day when a month is short.
+                month = datetime(reference.year, reference.month, 1)
+                step = datedelta(months=1 if future else -1)
+                while True:
+                    if day <= DateUtils.last_day_of_month(month.year, month.month):
+                        candidate = month.replace(day=day)
+                        if (candidate >= reference) == future:
+                            return candidate
+                    month += step
 
             result.timex = DateTimeFormatUtil.luis_date(-1, -1, day)
-
-            try_str = DateTimeFormatUtil.luis_date(year, month, day)
-            try_date = datetime.strptime(try_str, '%Y-%m-%d')
-            future_date: datetime
-            past_date: datetime
-
-            if try_date:
-                future_date = DateUtils.safe_create_from_min_value(
-                    year, month, day)
-                past_date = DateUtils.safe_create_from_min_value(
-                    year, month, day)
-
-                if future_date < reference:
-                    future_date += datedelta(months=1)
-
-                if past_date >= reference:
-                    past_date += datedelta(months=-1)
-            else:
-                future_date = DateUtils.safe_create_from_min_value(
-                    year, month + 1, day)
-                past_date = DateUtils.safe_create_from_min_value(
-                    year, month - 1, day)
-
-            result.future_value = future_date
-            result.past_value = past_date
+            result.future_value = nearest_occurrence(future=True)
+            result.past_value = nearest_occurrence(future=False)
             result.success = True
             return result
 
