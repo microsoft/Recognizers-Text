@@ -176,7 +176,7 @@ class BaseCurrencyParser(Parser):
 
         count = 0
         result = None
-        number_value = ''
+        number_value = None
         main_unit_value = ''
         main_unit_iso_code = ''
         fraction_unit_string = ''
@@ -250,7 +250,7 @@ class BaseCurrencyParser(Parser):
                         result = None
 
                     count = 0
-                    number_value = ''
+                    number_value = None
                     continue
 
             count = count + 1
@@ -283,7 +283,7 @@ class BaseCurrencyParser(Parser):
                 parse_result.text = source[parse_result.start - bias:parse_result.start - bias + parse_result.length]
 
     def __get_number_value(self, number_value):
-        if number_value:
+        if number_value is not None:
             return self.config.culture_info.format(number_value) if self.config.culture_info is not None \
                 else repr(number_value)
         else:

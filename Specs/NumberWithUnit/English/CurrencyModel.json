@@ -2980,5 +2980,36 @@
         }
       }
     ]
+  },
+  {
+    "Input": "0 dollars and 0 cents",
+    "Results": [
+      {
+        "Text": "0 dollars and 0 cents",
+        "Start": 0,
+        "End": 20,
+        "TypeName": "currency",
+        "Resolution": {
+          "value": "0",
+          "unit": "Dollar"
+        }
+      }
+    ]
+  },
+  {
+    "Input": "zero euros and zero cents",
+    "Results": [
+      {
+        "Text": "zero euros and zero cents",
+        "Start": 0,
+        "End": 24,
+        "TypeName": "currency",
+        "Resolution": {
+          "value": "0",
+          "unit": "Euro",
+          "isoCurrency": "EUR"
+        }
+      }
+    ]
   }
 ]
